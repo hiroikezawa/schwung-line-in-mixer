@@ -1,172 +1,175 @@
 # Line In Mixer
 
-Ableton Move 上の [Schwung](https://github.com/charlesvestal/schwung) 用 Audio FX です。
-Move の音声入力（3.5 mm の LINE IN、または USB-C 経由で iPad や PC から送られる音）を、
-Schwung スロットのサウンドジェネレーターの音に**足し合わせて**鳴らします。
+**English** | [日本語](README.ja.md)
 
-- スロットのサウンドジェネレーターはそのまま鳴り続けます。外部入力のために
-  サウンドジェネレーターを置き換えたり、スロットを1つ使ったりする必要はありません。
-- つまみを動かして変わるのは外部入力の音だけです。サウンドジェネレーターの音量や音質は
-  変わりません（外部入力を 0 にすると、出力は元の音とビット単位で同じです）。
-- 後ろに入れた Audio FX（リバーブやディレイなど）と Master FX は、サウンドジェネレーターと
-  外部入力の両方にかかります。
+An Audio FX for [Schwung](https://github.com/charlesvestal/schwung) on Ableton Move.
+It **adds** Move's audio input (the 3.5 mm LINE IN, or audio sent over USB-C from an
+iPad or a computer) to the sound of a Schwung slot's sound generator.
+
+- The slot's sound generator keeps playing. You do not have to replace the sound
+  generator or use up a slot for the external input.
+- The knobs only change the external input. The sound generator's level and tone are
+  untouched (with the external input at 0, the output is bit-identical to the original).
+- Audio FX placed after it (reverb, delay, ...) and Master FX apply to both the sound
+  generator and the external input.
 
 ```text
-Schwung のスロット（例：Track 4）
-  サウンドジェネレーター ─▶ FX 1: Line In Mixer ─▶ FX 2: リバーブ / ディレイ … ─▶ Master FX ─▶ 出力
-                                ▲
-                                └─ Move の音声入力（LINE IN または USB-C のどちらか一方）
+A Schwung slot (e.g. Track 4)
+  sound generator ─▶ FX 1: Line In Mixer ─▶ FX 2: reverb / delay … ─▶ Master FX ─▶ output
+                          ▲
+                          └─ Move's audio input (either LINE IN or USB-C)
 ```
 
-## インストール
+## Installation
 
-### リリースから入れる（おすすめ）
+### From a release (recommended)
 
-1. [Releases](../../releases) から最新の `line-in-mixer-module.tar.gz` をダウンロードします。
-2. Schwung Manager（`http://<MoveのIP>:7700`）の Modules →「Install custom」で、
-   そのファイルをアップロードします。
-3. **Move の電源を一度入れ直します。**
+1. Download the latest `line-in-mixer-module.tar.gz` from [Releases](../../releases).
+2. Upload it in Schwung Manager (`http://<Move's IP>:7700`) under Modules →
+   "Install custom".
+3. **Power-cycle Move once.**
 
-### ソースからビルドして入れる
+### Building from source
 
-aarch64 用のクロスコンパイラ（`gcc-aarch64-linux-gnu`）、Python 3、そして Move で動いている
-バージョンの Schwung のソースが必要です（ヘッダーだけを使います）。
+You need an aarch64 cross compiler (`gcc-aarch64-linux-gnu`), Python 3, and the source
+of the Schwung version running on your Move (only its headers are used).
 
 ```bash
 git -C ../schwung archive v1.7.3 src | tar -x -C /path/to/schwung-1.7.3
 export SCHWUNG_ROOT=/path/to/schwung-1.7.3
 
-scripts/build.sh arm64                             # dist/line-in-mixer-module.tar.gz を作成
-python3 scripts/install.py http://<MoveのIP>:7700  # Schwung Manager 経由でアップロード
+scripts/build.sh arm64                               # creates dist/line-in-mixer-module.tar.gz
+python3 scripts/install.py http://<Move's IP>:7700   # upload through Schwung Manager
 ```
 
-> **更新したら必ず Move の電源を入れ直してください。** 一度読み込まれた DSP は、
-> スロットを読み直しても入れ替わりません。
+> **Always power-cycle Move after an update.** A DSP that has been loaded is not
+> replaced by reloading the slot.
 
-## 使い方
+## Usage
 
-1. Schwung のスロットにサウンドジェネレーターを入れます。
-2. 同じスロットの **FX 1** に Line In Mixer を入れます。リバーブなどは FX 2 以降に入れます。
-3. **Move 本体の設定**で、サンプリングの入力ソースを LINE IN か USB-C に切り替えます。
-4. Line In Mixer の **SOURCE** を、Move 側と同じもの（ANALOG または USB-C）にします。
-5. MIX と LEVEL / GAIN で音量を決めます。
+1. Put a sound generator in a Schwung slot.
+2. Put Line In Mixer in **FX 1** of the same slot. Reverb and the like go in FX 2 and later.
+3. In **Move's own settings**, switch the sampling input source to LINE IN or USB-C.
+4. Set Line In Mixer's **SOURCE** to the same thing as Move (ANALOG or USB-C).
+5. Set the level with MIX and LEVEL / GAIN.
 
-USB-C から入れる場合は、iPad・iPhone・PC など、Move を USB オーディオ機器として認識する
-機器から音を送ります。Move の USB-C に一般的なオーディオインターフェースをつなぐ使い方には
-対応していません。
+For USB-C input, send audio from a device that sees Move as a USB audio device, such as an
+iPad, iPhone or computer. Connecting an ordinary audio interface to Move's USB-C is not
+supported.
 
-## つまみ
+## Knobs
 
-### 1 ページ目：MIX（画面の見出しは「Main」）
+### Page 1: MIX (the screen title is "Main")
 
-| ノブ | 表示 | 内容 | 範囲（初期値） |
+| Knob | Label | What it does | Range (default) |
 |---|---|---|---|
-| 1 | MIX | 外部入力をどれだけ足すか | 0–100 %（100 %） |
-| 2 | AN LVL | ANALOG の音量 | 0–100 %（100 %） |
-| 3 | USB LVL | USB-C の音量 | 0–100 %（100 %） |
-| 4 | SOURCE | どちらの設定を使うか：ANALOG / USB-C | ANALOG |
-| 5 | AN GN | ANALOG のゲイン | −24〜+24 dB（0 dB） |
-| 6 | USB GN | USB-C のゲイン | −24〜+24 dB（0 dB） |
-| 7 | MUTE | 外部入力だけを消す | off / on（off） |
+| 1 | MIX | How much external input to add | 0–100 % (100 %) |
+| 2 | AN LVL | ANALOG level | 0–100 % (100 %) |
+| 3 | USB LVL | USB-C level | 0–100 % (100 %) |
+| 4 | SOURCE | Which settings to use: ANALOG / USB-C | ANALOG |
+| 5 | AN GN | ANALOG gain | −24 to +24 dB (0 dB) |
+| 6 | USB GN | USB-C gain | −24 to +24 dB (0 dB) |
+| 7 | MUTE | Silences the external input only | off / on (off) |
 
-### 2 ページ目：TONE
+### Page 2: TONE
 
-| ノブ | 表示 | 内容 | 範囲（初期値） |
+| Knob | Label | What it does | Range (default) |
 |---|---|---|---|
-| 1 | AN HPF | ANALOG のローカット（12 dB/oct）。20 Hz で効果なし | 20–1000 Hz（20 Hz） |
-| 2 | USB HPF | USB-C のローカット。20 Hz で効果なし | 20–1000 Hz（20 Hz） |
-| 3 | AN LPF | ANALOG のハイカット（12 dB/oct）。20 kHz で効果なし | 1–20 kHz（20 kHz） |
-| 4 | USB LPF | USB-C のハイカット。20 kHz で効果なし | 1–20 kHz（20 kHz） |
-| 5 | AN PAN | ANALOG の左右バランス | −100〜+100（0） |
-| 6 | USB PAN | USB-C の左右バランス | −100〜+100（0） |
+| 1 | AN HPF | ANALOG low cut (12 dB/oct). No effect at 20 Hz | 20–1000 Hz (20 Hz) |
+| 2 | USB HPF | USB-C low cut. No effect at 20 Hz | 20–1000 Hz (20 Hz) |
+| 3 | AN LPF | ANALOG high cut (12 dB/oct). No effect at 20 kHz | 1–20 kHz (20 kHz) |
+| 4 | USB LPF | USB-C high cut. No effect at 20 kHz | 1–20 kHz (20 kHz) |
+| 5 | AN PAN | ANALOG left/right balance | −100 to +100 (0) |
+| 6 | USB PAN | USB-C left/right balance | −100 to +100 (0) |
 
-つまみの変化は 20 ms かけてなめらかに反映されるので、回してもクリックノイズは出ません。
-SOURCE を切り替えたときは 15 ms でクロスフェードします。
-すべての設定は Schwung のスロット自動保存と User Presets で保存・復元されます。
+Knob changes are applied smoothly over 20 ms, so turning them does not click. Switching
+SOURCE crossfades over 15 ms. All settings are saved and restored by Schwung's slot
+autosave and User Presets.
 
-## LINE IN と USB-C を同時には使えません
+## LINE IN and USB-C cannot be used at the same time
 
-Move の音声入力は、Move の中の XMOS オーディオチップから **1 本のステレオ信号**として
-Schwung に届きます。LINE IN（ケーブルがないときは内蔵マイク）と USB-C のどちらを流すかは
-XMOS が切り替えていて、その設定は Move 本体のサンプリング入力ソースが持っています。
+Move's audio input reaches Schwung from the XMOS audio chip inside Move as **one stereo
+signal**. XMOS decides whether that signal carries LINE IN (the built-in microphone when
+no cable is plugged in) or USB-C, and the choice is held by Move's own sampling input
+source setting.
 
-そのため、
+As a result:
 
-- LINE IN と USB-C を**同時に鳴らすことはできません**。
-- Line In Mixer は、今どちらの入力が来ているかを知ることも、切り替えることもできません。
-  **入力は Move 本体で切り替えます。** SOURCE は「ANALOG 用と USB-C 用、どちらの
-  つまみ（ゲイン・音量・フィルター・パン）を使うか」を選ぶだけです。
+- LINE IN and USB-C **cannot sound at the same time**.
+- Line In Mixer can neither tell which input is arriving nor switch it.
+  **Switch the input on Move itself.** SOURCE only picks which set of knobs (gain, level,
+  filters, pan) to use: the ANALOG set or the USB-C set.
 
-実機でも確かめています。Move の Linux 側には音声デバイス（ALSA）が一切なく、USB の機能は
-USB イーサネットだけで、USB-C のオーディオと MIDI はすべて XMOS が受け持っています。
-Schwung 内蔵の Line In や、ほかの入力系モジュールも、同じ 1 本の信号を読んでいます。
+This was confirmed on the device too. Move's Linux side has no audio devices (ALSA) at
+all, its only USB function is USB Ethernet, and all USB-C audio and MIDI are handled by
+XMOS. Schwung's built-in Line In and other input modules read the same single signal.
 
-USB-C の信号は、Schwung に届いた時点で Move の処理と同じ 44.1 kHz・同じクロックに
-そろっています。そのためこのモジュールにはサンプルレート変換やバッファがなく、
-音切れやずれが起きる箇所がありません。USB-C を抜くと外部入力が無音になるだけで、
-サウンドジェネレーターは鳴り続けます。
+By the time the USB-C signal reaches Schwung it is already at Move's 44.1 kHz on the same
+clock as Move's processing. This module therefore has no sample rate conversion and no
+buffering, and nothing in it can drop out or drift. Unplugging USB-C just silences the
+external input; the sound generator keeps playing.
 
-## 内蔵マイクは使いません
+## The built-in microphone is never used
 
-LINE IN にケーブルが刺さっていないと、Move は代わりに内蔵マイクの音を流します。
-ANALOG は物理 LINE IN のための設定なので、SOURCE が ANALOG のときは、
-**LINE IN にケーブルが刺さっている間だけ**外部入力を通します。ケーブルがないときは、
-スピーカーでもヘッドホンでも外部入力を自動で消します（画面表示はありません）。
-これでスピーカー使用時のハウリングも起きません。USB-C はマイクではないので対象外です。
+With no cable in LINE IN, Move passes the built-in microphone instead. ANALOG is meant for
+the physical LINE IN, so with SOURCE on ANALOG the external input only passes **while a
+cable is plugged into LINE IN**. Without a cable it is silenced automatically, on the
+speaker and on headphones alike (nothing is shown on screen). This also prevents feedback
+through the speaker. USB-C is not a microphone, so it is not affected.
 
-## 音が入ってこないとき
+## When no sound comes in
 
-**まず Move 本体のサンプリング入力ソースを確認してください。** いちばん多い原因はこれです。
+**First check Move's own sampling input source.** This is by far the most common cause.
 
-Schwung に届く音声入力は、Move 本体のサンプリング入力ソースで選ばれている方だけです。
-たとえば前に USB-C で使っていると、Move の設定が USB-C のまま残り、LINE IN に
-ケーブルを刺しても Move がアナログの音を流しません。Line In Mixer の SOURCE を
-ANALOG にしても、Move の入力は切り替わりません。
+Only the input selected as Move's sampling input source reaches Schwung. If you used USB-C
+before, for example, Move's setting stays on USB-C and Move does not pass the analogue
+input even with a cable in LINE IN. Setting Line In Mixer's SOURCE to ANALOG does not
+switch Move's input.
 
-1. Move 本体のサンプリング設定で、入力ソースを使いたい方（LINE IN または USB-C）にする。
-2. Line In Mixer の SOURCE も同じ方にする。
-3. それでも鳴らないときは、Move 自身でサンプリングしてみて、Move の入力レベル表示が
-   動くかを見る。動かなければ、原因は Move 側かケーブル・送り出し側の機器です。
+1. In Move's sampling settings, set the input source to the one you want (LINE IN or USB-C).
+2. Set Line In Mixer's SOURCE to the same one.
+3. If it is still silent, try sampling on Move itself and see whether Move's input level
+   meter moves. If it does not, the cause is on Move's side or in the cable or the sending
+   device.
 
-そのほかの確認点:
+Other things to check:
 
-- MUTE が off で、MIX と LEVEL が 0 になっていないか。
-- ANALOG のときは、LINE IN にケーブルが刺さっていないと外部入力が消えます
-  （上の「内蔵マイクは使いません」を参照）。
-- モジュールを更新した直後は、Move の電源を入れ直したか。
+- MUTE is off, and MIX and LEVEL are not at 0.
+- With ANALOG, the external input is silenced unless a cable is plugged into LINE IN (see
+  "The built-in microphone is never used" above).
+- After updating the module, Move was power-cycled.
 
-## 注意
+## Notes
 
-- Schwung の Global Settings でネイティブ Resample ブリッジを使っていると、入力に
-  Schwung 自身の音が入り、それを足し合わせることになります。このモジュールを使うときは
-  オフにしてください。
-- スロットが無音のあいだも外部入力が途切れないよう、処理を止めない設定
-  （`requires_continuous_processing`）にしています。
+- If Schwung's native Resample bridge is enabled in Global Settings, the input carries
+  Schwung's own sound and that gets added back in. Turn it off when using this module.
+- The module is set not to stop processing (`requires_continuous_processing`) so the
+  external input keeps flowing while the slot is silent.
 
-## 仕組み
+## How it works
 
 ```c
-ext   = (1 - w) * strip(ANALOG) + w * strip(USB)   // w = SOURCE（15 ms クロスフェード）
+ext   = (1 - w) * strip(ANALOG) + w * strip(USB)   // w = SOURCE (15 ms crossfade)
 strip = pan( level * gain * LPF( HPF(input) ) )
-outL  = internalL + extL * MIX * (MUTE ? 0 : 1) * (マイク ? 0 : 1)
-outR  = internalR + extR * MIX * (MUTE ? 0 : 1) * (マイク ? 0 : 1)
-// マイク = SOURCE が ANALOG で LINE IN にケーブルがない
+outL  = internalL + extL * MIX * (MUTE ? 0 : 1) * (mic ? 0 : 1)
+outR  = internalR + extR * MIX * (MUTE ? 0 : 1) * (mic ? 0 : 1)
+// mic = SOURCE is ANALOG and no cable is in LINE IN
 ```
 
-フィルターは 2 次の Butterworth（TPT ステート・バリアブル・フィルター）です。
-合計は 16 ビットの範囲でクリップします（リミッターはありません）。
+The filters are second-order Butterworth (TPT state variable filters). The sum clips to
+the 16-bit range (there is no limiter).
 
-## テスト
+## Tests
 
 ```bash
 scripts/test.sh
 ```
 
-実際の Schwung Audio FX v2 インターフェース経由の機能テスト（ダミーの入力を使用）、
-AddressSanitizer / UBSan、ケーブルなしでマイクを消す動作、Schwung 本体のページ構成チェック、
-ARM64 ビルドをまとめて実行します。
+Runs functional tests through the real Schwung Audio FX v2 interface (with a dummy input),
+AddressSanitizer / UBSan, the mic-silencing behaviour without a cable, a check of the page
+layout against Schwung itself, and the ARM64 build.
 
-## ライセンス
+## Licence
 
-MIT（`LICENSE`）。Copyright (c) 2026 Hiro Ikezawa。
-サードパーティについては `THIRD_PARTY_LICENSES.md` を見てください。
+MIT (`LICENSE`). Copyright (c) 2026 Hiro Ikezawa.
+See `THIRD_PARTY_LICENSES.md` for third-party components.

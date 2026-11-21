@@ -37,7 +37,7 @@ read -r -a EXTRA <<< "${LIM_EXTRA_CFLAGS:-}"
 cp module.json help.json "$OUT/"
 if [[ "$ARCH" == arm64 ]]; then
   python3 scripts/check_abi.py "$OUT/$ID.so"
-  cp README.md LICENSE THIRD_PARTY_LICENSES.md "$OUT/"
+  cp README.md README.ja.md LICENSE THIRD_PARTY_LICENSES.md "$OUT/"
   tar -czf "dist/$ID-module.tar.gz" -C dist "$ID"
   echo "-> dist/$ID-module.tar.gz"
 else
