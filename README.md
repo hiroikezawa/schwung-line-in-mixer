@@ -18,6 +18,8 @@ audio is layered on top of it in the same slot.
   untouched (with the external input at 0, the output is bit-identical to the original).
 - Audio FX placed after it (reverb, delay, ...) and Master FX apply to both the sound
   generator and the external input.
+- **Before you use it, switch Move's own sampling input source to LINE IN or USB-C.**
+  The module cannot switch it for you (see [Usage](#usage)).
 
 ```text
 A Schwung slot (e.g. Track 4)
