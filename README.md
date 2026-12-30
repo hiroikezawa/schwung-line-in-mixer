@@ -2,12 +2,18 @@
 
 **English** | [日本語](README.ja.md)
 
+**Bring external audio into a track without using its sound generator slot.**
+
 An Audio FX for [Schwung](https://github.com/charlesvestal/schwung) on Ableton Move.
 It **adds** Move's audio input (the 3.5 mm LINE IN, or audio sent over USB-C from an
 iPad or a computer) to the sound of a Schwung slot's sound generator.
 
-- The slot's sound generator keeps playing. You do not have to replace the sound
-  generator or use up a slot for the external input.
+Schwung's built-in "Line In" is a sound generator, so loading it means that slot cannot
+hold a synth. Line In Mixer is an Audio FX: the synth stays where it is, and the external
+audio is layered on top of it in the same slot.
+
+- The slot's sound generator keeps playing. The external input takes one Audio FX
+  position, not the sound generator's.
 - The knobs only change the external input. The sound generator's level and tone are
   untouched (with the external input at 0, the output is bit-identical to the original).
 - Audio FX placed after it (reverb, delay, ...) and Master FX apply to both the sound
